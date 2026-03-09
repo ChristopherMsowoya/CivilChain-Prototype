@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivilChain — Blockchain Civil Service Registry</title>
+    <meta name="description"
+        content="Malawi's immutable blockchain-powered civil service registry. Prevent ghost workers, verify identities, and secure payroll.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:wght@300;400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loader">
+        <div class="loader-logo">CivilChain</div>
+        <div class="loader-sub">Blockchain Civil Service Registry</div>
+        <div class="loader-bar-wrap">
+            <div class="loader-bar"></div>
+        </div>
+        <div class="loader-msg" id="loader-msg">Initialising blockchain node...</div>
+    </div>
+
+    <!-- DEMO BADGE -->
+    <div class="demo-badge">Demo v1.0</div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <div class="toast-icon" id="toast-icon"></div>
+        <div>
+            <div class="toast-msg" id="toast-msg"></div>
+            <div class="toast-sub" id="toast-sub"></div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+        <div class="modal">
+            <div class="modal-title" id="modal-title"></div>
+            <div class="modal-sub" id="modal-sub"></div>
+            <div id="modal-body"></div>
+            <div style="margin-top:20px;display:flex;gap:10px;">
+                <button class="btn btn-outline" style="flex:1" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ SIDEBAR ══════════ -->
+    <div id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-name">CivilChain</div>
+            <div class="brand-tag">Malawi · Civil Service Registry</div>
+        </div>
+        <div class="chain-indicator">
+            <div class="chain-pulse"></div>
+            CHAIN ACTIVE · BLOCK #<span id="sb-block-num">8</span>
+        </div>
+
+        <div class="nav-section-label">Main Menu</div>
+        <div class="nav-item active" id="nav-dashboard" onclick="goTo('dashboard',this)">
+            <span class="nav-icon"></span> Dashboard
+        </div>
+        <div class="nav-item" id="nav-employees" onclick="goTo('employees',this)">
+            <span class="nav-icon"></span> Employee Registry
+            <span class="nav-badge green" id="nb-total">25</span>
+        </div>
+        <div class="nav-item" id="nav-register" onclick="goTo('register',this)">
+            <span class="nav-icon"></span> Register Employee
+        </div>
+        <div class="nav-item" id="nav-verify" onclick="goTo('verify',this)">
+            <span class="nav-icon"></span> Verify Identity
+        </div>
+        <div class="nav-item" id="nav-payroll" onclick="goTo('payroll',this)">
+            <span class="nav-icon"></span> Payroll Pre-Check
+        </div>
+        <div class="nav-item" id="nav-anomalies" onclick="goTo('anomalies',this)">
+            <span class="nav-icon"></span> Anomalies
+            <span class="nav-badge" id="nb-flag">3</span>
+        </div>
+        <div class="nav-item" id="nav-ledger" onclick="goTo('ledger',this)">
+            <span class="nav-icon"></span> Blockchain Ledger
+        </div>
+        <div class="nav-item" id="nav-audit" onclick="goTo('audit',this)">
+            <span class="nav-icon"></span> Audit Trail
+        </div>
+
+        <div class="sidebar-stats">
+            <div class="stat-row"><span class="stat-label">Total Records</span><span class="stat-val"
+                    id="ss-total">25</span></div>
+            <div class="stat-row"><span class="stat-label">Verified</span><span class="stat-val"
+                    id="ss-verified">20</span></div>
+            <div class="stat-row"><span class="stat-label">Pending</span><span class="stat-val warn"
+                    id="ss-pending">2</span></div>
+            <div class="stat-row"><span class="stat-label">Flagged</span><span class="stat-val danger"
+                    id="ss-flagged">3</span></div>
+            <div class="stat-row"><span class="stat-label">Blocks</span><span class="stat-val" id="ss-blocks">8</span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            CivilChain Demo v1.0<br>
+            Hyperledger Fabric<br>
+            © 2026 Govt. of Malawi
+        </div>
+    </div>
+
+    <!-- ══════════ MAIN ══════════ -->
+    <div id="main">
+        <div id="topbar">
+            <div class="topbar-left">
+                <span class="page-breadcrumb">CivilChain / <strong id="breadcrumb-text">Dashboard</strong></span>
+            </div>
+            <div class="topbar-right">
+                <button class="btn btn-ghost btn-sm" onclick="goTo('verify', document.getElementById('nav-verify'))">🔍
+                    Quick Verify</button>
+                <button class="btn btn-primary btn-sm"
+                    onclick="goTo('register', document.getElementById('nav-register'))">+ Register</button>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: DASHBOARD ══ -->
+        <div class="page active" id="page-dashboard">
+            <div class="page-inner">
+                <div class="welcome-banner">
+                    <div class="welcome-title">Welcome to CivilChain</div>
+                    <div class="welcome-sub">The immutable blockchain registry for Malawi's civil service. Every record
+                        is cryptographically secured, permanently auditable, and linked to verified national identity.
+                    </div>
+                    <div class="welcome-actions">
+                        <div class="welcome-stat">Records: <strong id="wb-total">25</strong></div>
+                        <div class="welcome-stat">Verified: <strong id="wb-verified">20</strong></div>
+                        <div class="welcome-stat">Flagged: <strong id="wb-flagged">3</strong></div>
+                        <div class="welcome-stat">Payroll Saved: <strong>MWK 4.2M</strong></div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-icon"></span>
+                        <div class="metric-label">Total Registered</div>
+                        <div class="metric-value teal" id="m-total">25</div>
+                        <div class="metric-sub"> 1 added this session</div>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-icon"></span>
+                        <div class="metric-label">Verified Active</div>
+                        <div class="metric-value teal" id="m-verified">20</div>
+                        <div class="metric-sub">Biometric confirmed</div>
+                    </div>
+                    <div class="metric-card warn">
+                        <span class="metric-icon"></span>
+                        <div class="metric-label">Pending Verification</div>
+                        <div class="metric-value warn" id="m-pending">2</div>
+                        <div class="metric-sub">Awaiting headcount</div>
+                    </div>
+                    <div class="metric-card danger">
+                        <span class="metric-icon"></span>
+                        <div class="metric-label">Flagged / Ghost Risk</div>
+                        <div class="metric-value danger" id="m-flagged">3</div>
+                        <div class="metric-sub"> Payroll blocked</div>
+                    </div>
+                </div>
+
+                <div class="two-col mb-24">
+                    <div class="card">
+                        <div class="card-title">Department Breakdown <span class="badge badge-teal">Live</span></div>
+                        <div id="dept-chart"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Recent Activity <span class="badge badge-teal">Auto</span></div>
+                        <div id="recent-activity"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"> Blockchain Snapshot <span class="badge badge-teal" id="chain-badge">8
+                            blocks</span></div>
+                    <div class="chain-scroll">
+                        <div class="chain-row" id="mini-chain"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: EMPLOYEES ══ -->
+        <div class="page" id="page-employees">
+            <div class="page-inner">
+                <div class="page-title">Employee Registry</div>
+                <div class="page-desc">All civil servants recorded on-chain. Immutable. Tamper-proof. Click any row for
+                    full details.</div>
+                <div class="card">
+                    <div class="search-row">
+                        <div class="search-box">
+                            <span></span>
+                            <input type="text" id="emp-search" placeholder="Search name, NID, department, role..."
+                                oninput="renderTable()">
+                        </div>
+                        <button class="btn btn-ghost btn-sm" onclick="filterStatus('all')">All</button>
+                        <button class="btn btn-outline btn-sm" onclick="filterStatus('Verified')"> Verified</button>
+                        <button class="btn btn-gold btn-sm" onclick="filterStatus('Pending')"> Pending</button>
+                        <button class="btn btn-danger btn-sm" onclick="filterStatus('Flagged')"> Flagged</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>National ID</th>
+                                    <th>Department</th>
+                                    <th>Role</th>
+                                    <th>Salary (MWK)</th>
+                                    <th>Status</th>
+                                    <th>Block</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emp-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: REGISTER ══ -->
+        <div class="page" id="page-register">
+            <div class="page-inner">
+                <div class="page-title">Register New Employee</div>
+                <div class="page-desc">Every entry is hashed, verified against MACRA NID, and added to the immutable
+                    blockchain ledger.</div>
+                <div class="two-col">
+                    <div>
+                        <div class="card mb-16">
+                            <div class="card-title">Employee Details</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="r-name">Full Name *</label>
+                                    <input type="text" id="r-name" placeholder="e.g. Chimwemwe Banda"
+                                        oninput="liveHash()">
+                                    <div class="form-err" id="err-name">Full name is required</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="r-nid">National ID *</label>
+                                    <input type="text" id="r-nid" placeholder="e.g. MW-2024-001234"
+                                        oninput="liveHash()">
+                                    <div class="form-err" id="err-nid">National ID is required</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="r-dob">Date of Birth</label>
+                                    <input type="date" id="r-dob">
+                                </div>
+                                <div class="form-group">
+                                    <label for="r-gender">Gender</label>
+                                    <select id="r-gender">
+                                        <option value="">Select...</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="r-dept">Department *</label>
+                                    <select id="r-dept" oninput="liveHash()">
+                                        <option value="">Select...</option>
+                                        <option>Health</option>
+                                        <option>Education</option>
+                                        <option>Finance</option>
+                                        <option>Agriculture</option>
+                                        <option>Justice</option>
+                                        <option>Defence</option>
+                                        <option>Transport</option>
+                                        <option>Home Affairs</option>
+                                    </select>
+                                    <div class="form-err" id="err-dept">Department is required</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="r-role">Role / Position *</label>
+                                    <input type="text" id="r-role" placeholder="e.g. Senior Nurse" oninput="liveHash()">
+                                    <div class="form-err" id="err-role">Role is required</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="r-start">Start Date</label>
+                                    <input type="date" id="r-start">
+                                </div>
+                                <div class="form-group">
+                                    <label for="r-salary">Monthly Salary (MWK) *</label>
+                                    <input type="number" id="r-salary" placeholder="e.g. 450000" oninput="liveHash()">
+                                    <div class="form-err" id="err-salary">Salary is required</div>
+                                </div>
+                                <div class="form-group full">
+                                    <label for="r-bank">Bank Account</label>
+                                    <input type="text" id="r-bank" placeholder="e.g. National Bank 1234567890">
+                                </div>
+                            </div>
+                            <div style="margin-top:20px">
+                                <button class="btn btn-primary btn-lg" style="width:100%" onclick="registerEmployee()">
+                                    Add to Blockchain</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card mb-16">
+                            <div class="card-title"> Block Preview</div>
+                            <div class="mb-16">
+                                <div class="hash-label">Record Hash (SHA-256 simulation)</div>
+                                <div class="hash-box" id="reg-hash">Fill in the form to generate a cryptographic hash...
+                                </div>
+                            </div>
+                            <div class="mb-16">
+                                <div class="hash-label">Previous Block Hash (Chain Link)</div>
+                                <div class="hash-box" id="prev-hash" style="color:var(--muted);font-size:10px;"></div>
+                            </div>
+                            <div style="background:var(--bg);border-radius:10px;padding:14px;">
+                                <div class="hash-label" style="margin-bottom:10px">What gets stored on-chain</div>
+                                <div class="detail-row"><span class="detail-key">Record type</span><span
+                                        class="detail-val">CIVIL_SERVANT_REGISTER</span></div>
+                                <div class="detail-row"><span class="detail-key">Timestamp</span><span
+                                        class="detail-val" id="reg-ts">—</span></div>
+                                <div class="detail-row"><span class="detail-key">Block number</span><span
+                                        class="detail-val" id="reg-block-num">—</span></div>
+                                <div class="detail-row"><span class="detail-key">Immutable</span><span
+                                        class="detail-val" style="color:var(--teal);font-weight:700">YES</span></div>
+                                <div class="detail-row"><span class="detail-key">Deletable</span><span
+                                        class="detail-val" style="color:var(--red);font-weight:700">NO</span></div>
+                                <div class="detail-row"><span class="detail-key">NID Verified</span><span
+                                        class="detail-val" id="reg-nid-status" style="color:var(--muted)">Pending
+                                        input</span></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title"> Validation Checklist</div>
+                            <div id="reg-checklist"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: VERIFY ══ -->
+        <div class="page" id="page-verify">
+            <div class="page-inner">
+                <div class="page-title">Identity Verification</div>
+                <div class="page-desc">Check whether an individual is registered on the CivilChain before processing any
+                    payroll or appointment.</div>
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title"> Lookup Employee</div>
+                        <div class="info-box">ℹ Enter a National ID, Employee ID, or full name. Partial matches are
+                            supported.</div>
+                        <div class="form-group mb-16">
+                            <label for="v-id">National ID or Employee ID</label>
+                            <input type="text" id="v-id" placeholder="e.g. MW-2024-001001 or E001"
+                                oninput="liveVerify()">
+                        </div>
+                        <div class="form-group mb-16">
+                            <label for="v-name">Full Name (optional)</label>
+                            <input type="text" id="v-name" placeholder="e.g. Chimwemwe Banda" oninput="liveVerify()">
+                        </div>
+                        <button class="btn btn-primary btn-lg" style="width:100%" onclick="doVerify()">⛓️ Verify on
+                            Blockchain</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Verification Result</div>
+                        <div id="verify-output">
+                            <div class="verify-result" style="color:var(--muted);font-size:14px;padding:40px 0;">
+                                <div style="font-size:40px;margin-bottom:12px"></div>
+                                Enter employee details to verify
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: PAYROLL ══ -->
+        <div class="page" id="page-payroll">
+            <div class="page-inner">
+                <div class="page-title">Payroll Pre-Check</div>
+                <div class="page-desc">Simulate the IFMIS payroll verification process. Every employee is checked
+                    against the blockchain before any salary is disbursed.</div>
+                <div class="info-box"> In production, this runs automatically when IFMIS initiates a payroll cycle.
+                    Employees not found or flagged are blocked from payment.</div>
+                <div class="card mb-20">
+                    <div class="card-title"> Run Payroll Verification</div>
+                    <div class="gap-row mb-16">
+                        <button class="btn btn-primary" onclick="runPayroll()">▶ Run Full Payroll Check</button>
+                        <button class="btn btn-ghost" onclick="resetPayroll()">↺ Reset</button>
+                    </div>
+                    <div id="payroll-progress" style="display:none;margin-bottom:16px;">
+                        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-family:var(--font-mono)"
+                            id="payroll-progress-label">Processing...</div>
+                        <div class="progress">
+                            <div class="progress-fill" id="payroll-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div id="payroll-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: ANOMALIES ══ -->
+        <div class="page" id="page-anomalies">
+            <div class="page-inner">
+                <div class="page-title">Anomaly Detection</div>
+                <div class="page-desc">Records flagged by the automated detection engine for potential ghost worker
+                    indicators.</div>
+                <div class="danger-box"> <strong id="anom-count">3</strong> records are currently flagged. Payroll
+                    disbursement to these employees is automatically blocked until investigation is complete.</div>
+                <div id="anomaly-cards"></div>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: LEDGER ══ -->
+        <div class="page" id="page-ledger">
+            <div class="page-inner">
+                <div class="page-title">Blockchain Ledger</div>
+                <div class="page-desc">Full immutable chain of all civil service records since genesis. Every block is
+                    permanently linked.</div>
+                <div class="card mb-20">
+                    <div class="card-title"> Chain Overview <span class="badge badge-teal" id="ledger-badge">8
+                            blocks</span></div>
+                    <div class="chain-scroll">
+                        <div class="chain-row" id="full-chain"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Block Details</div>
+                    <div id="block-detail-area"
+                        style="color:var(--muted);font-size:13px;padding:20px 0;text-align:center;">
+                        Click any block above to view its contents
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ PAGE: AUDIT ══ -->
+        <div class="page" id="page-audit">
+            <div class="page-inner">
+                <div class="page-title">Audit Trail</div>
+                <div class="page-desc">Every action is permanently logged on-chain. Nothing can be hidden or deleted.
+                </div>
+                <div class="card">
+                    <div class="card-title"> All Events <span class="badge badge-teal" id="audit-count-badge">7
+                            events</span></div>
+                    <div id="audit-list"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main -->
+
+    <script src="app.js"></script>
+</body>
+
+</html>
